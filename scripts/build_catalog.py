@@ -301,6 +301,7 @@ def build_catalog(fixtures_dir: str | None = None) -> dict:
     catalog = {
         "version": 2,
         "status": "ready",
+        "parser": "new",
         "source": SITE + "/qmg",
         "timezone": "Asia/Almaty",
         "generated_at": now.isoformat(timespec="seconds"),
@@ -357,6 +358,7 @@ def main(argv: list[str] | None = None) -> int:
     write_json_atomic(args.out, catalog)
     meta = {
         "status": "ready",
+        "parser": "new",
         "catalog_date_almaty": catalog["generated_date"],
         "generated_at": catalog["generated_at"],
         "last_attempt_at": now.isoformat(timespec="seconds"),

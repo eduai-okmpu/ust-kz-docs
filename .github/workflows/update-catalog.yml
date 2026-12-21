@@ -4,6 +4,7 @@ on:
   schedule:
     # 00:10 и 06:10 по времени Алматы (UTC+5). Повтор нужен только на случай сбоя:
     # если каталог за сегодня уже собран, guard мгновенно завершает job без парсинга.
+    # 21.12.2026 — старый парсер, с 22.12.2026 — обновлённый (выбирает should_update.py).
     - cron: "10 19 * * *"
     - cron: "10 1 * * *"
   workflow_dispatch:
@@ -37,8 +38,14 @@ jobs:
         id: guard
         run: python3 scripts/should_update.py --meta data/meta.json
 
-      - name: Build catalog
-        if: steps.guard.outputs.run == 'true'
+      # 2026-12-21 (Asia/Almaty): старый парсер из предыдущего репозитория.
+      - name: Build catalog (legacy parser)
+        if: steps.guard.outputs.run == 'true' && steps.guard.outputs.parser == 'legacy'
+        run: python3 scripts/legacy_build_catalog.py --out data/catalog.json --meta data/meta.json
+
+      # С 2026-12-22 старый парсер заменяется обновлённым.
+      - name: Build catalog (new parser)
+        if: steps.guard.outputs.run == 'true' && steps.guard.outputs.parser == 'new'
         run: python3 scripts/build_catalog.py --out data/catalog.json --meta data/meta.json
 
       - name: Commit catalog
