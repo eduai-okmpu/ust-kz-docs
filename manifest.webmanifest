@@ -1,0 +1,19 @@
+{
+  "name": "ҚМЖ Каталог",
+  "short_name": "ҚМЖ",
+  "description": "Статический каталог ҚМЖ с ust.kz/qmg: поиск, фильтры и скачивание документов.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

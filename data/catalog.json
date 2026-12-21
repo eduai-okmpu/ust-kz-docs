@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "status": "pending",
+  "source": "https://ust.kz/qmg",
+  "timezone": "Asia/Almaty",
+  "generated_at": null,
+  "generated_date": null,
+  "next_update_not_before": "2026-12-22",
+  "message": "Каталог ещё не собран. Первый автоматический сбор структуры ust.kz/qmg запланирован на 22 декабря 2026 (после 00:10 по времени Алматы). Сегодня парсинг не выполняется.",
+  "stats": {
+    "subjects": 0,
+    "docs": 0,
+    "grades": {},
+    "quarters": {},
+    "formats": {}
+  },
+  "subjects": []
+}

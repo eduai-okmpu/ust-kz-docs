@@ -1,0 +1,12 @@
+{
+  "status": "pending",
+  "catalog_date_almaty": null,
+  "generated_at": null,
+  "last_attempt_at": null,
+  "last_error": null,
+  "subjects": 0,
+  "total_docs": 0,
+  "source": "https://ust.kz/qmg",
+  "timezone": "Asia/Almaty",
+  "min_date_almaty": "2026-12-22"
+}

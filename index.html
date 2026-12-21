@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ҚМЖ Каталог — документы ust.kz</title>
+  <meta name="description" content="Статический каталог ҚМЖ с ust.kz/qmg: удобный поиск, фильтры и скачивание документов по одному или пачками.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#" id="brandLink" aria-label="ҚМЖ Каталог — на главную">
+        <span class="logo" aria-hidden="true">Қ</span>
+        <span class="brand-text">
+          <span class="brand-title">ҚМЖ Каталог</span>
+          <span class="brand-sub">структура ust.kz/qmg · скачивание документов</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <span id="updatedBadge" class="updated-badge" title="Когда каталог был собран">—</span>
+        <button id="themeBtn" class="icon-btn" type="button" title="Сменить тему" aria-label="Сменить тему">◐</button>
+        <a class="btn btn-ghost btn-sm" href="https://ust.kz/qmg" target="_blank" rel="noopener">ust.kz/qmg ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <div id="pendingWrap" class="pending-wrap hidden">
+    <div class="pending-card">
+      <div class="pending-icon" aria-hidden="true">🗂️</div>
+      <h2 id="pendingTitle">Каталог ещё не собран</h2>
+      <p id="pendingMessage">Первый автоматический сбор структуры ust.kz/qmg запланирован на 22 декабря 2026 года.</p>
+      <div class="pending-meta">
+        <span class="pill">Парсинг 1 раз в сутки</span>
+        <span class="pill">Без нагрузки при каждом визите</span>
+        <span class="pill">Статический сайт</span>
+      </div>
+      <p class="pending-note">Страница не обращается к ust.kz при заходе: структура собирается один раз в сутки в GitHub Actions и сохраняется в репозиторий. После первого сбора здесь появится каталог предметов, классов и четвертей.</p>
+    </div>
+  </div>
+
+  <div id="errorWrap" class="pending-wrap hidden">
+    <div class="pending-card">
+      <div class="pending-icon" aria-hidden="true">⚠️</div>
+      <h2>Не удалось загрузить каталог</h2>
+      <p id="errorMessage">Проверьте подключение к интернету и попробуйте ещё раз.</p>
+      <button id="retryBtn" class="btn btn-primary" type="button">Повторить</button>
+    </div>
+  </div>
+
+  <div id="mainLayout" class="layout hidden">
+    <aside class="sidebar" aria-label="Предметы">
+      <div class="sidebar-card">
+        <div class="side-head">
+          <span>Предметы</span>
+          <span id="subjectCountBadge" class="pill">0</span>
+        </div>
+        <input id="subjectSearch" class="input side-search" type="search" placeholder="Найти предмет…" autocomplete="off">
+        <nav id="subjectNav" class="subject-nav"></nav>
+      </div>
+      <div class="sidebar-card sidebar-tip">
+        <strong>Подсказка</strong>
+        <p>Нажмите <kbd>/</kbd>, чтобы быстро перейти к поиску. Отмечайте файлы галочками и скачивайте их очередью с паузой — так нагрузка на сайт минимальна.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="stats" id="stats" aria-label="Сводка"></section>
+
+      <section class="card controls" aria-label="Поиск и фильтры">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔎</span>
+            <input id="searchInput" class="input" type="search" placeholder="Поиск: название, предмет, класс, четверть, формат…" autocomplete="off">
+            <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="Очистить поиск">×</button>
+          </div>
+          <select id="sortSelect" class="input select" aria-label="Сортировка">
+            <option value="structure">Сначала класс и четверть</option>
+            <option value="title">По названию (А–Я)</option>
+            <option value="newest">Сначала новые (ID)</option>
+          </select>
+          <button id="copyViewBtn" class="icon-btn" type="button" title="Скопировать ссылку на текущую выборку" aria-label="Скопировать ссылку на текущую выборку">🔗</button>
+        </div>
+
+        <div class="filters-row">
+          <label class="filter-field">
+            <span>Класс</span>
+            <select id="gradeFilter" class="input select"><option value="">Все классы</option></select>
+          </label>
+          <label class="filter-field">
+            <span>Четверть</span>
+            <select id="quarterFilter" class="input select"><option value="">Все четверти</option></select>
+          </label>
+          <label class="filter-field">
+            <span>Формат</span>
+            <select id="formatFilter" class="input select"><option value="">Все форматы</option></select>
+          </label>
+          <div class="toggles">
+            <label class="toggle"><input type="checkbox" id="favOnly"><span>★ Избранное</span></label>
+            <label class="toggle"><input type="checkbox" id="newOnly"><span>Новые <span id="newCountBadge" class="mini-badge hidden">0</span></span></label>
+            <label class="toggle"><input type="checkbox" id="hideDownloaded"><span>Скрыть уже скачанные</span></label>
+          </div>
+          <button id="resetFiltersBtn" class="btn btn-ghost btn-sm" type="button">Сбросить фильтры</button>
+        </div>
+      </section>
+
+      <section class="card toolbar" aria-label="Действия с выборкой">
+        <div class="toolbar-info">
+          <span>Выбрано: <strong id="selectedCount">0</strong></span>
+          <span class="sep">·</span>
+          <span>Найдено: <strong id="foundCount">0</strong></span>
+          <span class="sep">·</span>
+          <span>Скачано: <strong id="downloadedCount">0</strong></span>
+        </div>
+        <div class="toolbar-actions">
+          <label class="delay-field" title="Пауза между файлами в очереди">
+            <span>Пауза</span>
+            <select id="delaySelect" class="input select select-sm">
+              <option value="1500">1,5 с</option>
+              <option value="2500" selected>2,5 с</option>
+              <option value="4000">4 с</option>
+              <option value="7000">7 с</option>
+            </select>
+          </label>
+          <button id="downloadSelectedBtn" class="btn btn-primary" type="button" disabled>⬇ Скачать выбранные</button>
+          <button id="downloadFilteredBtn" class="btn" type="button" disabled>Скачать все найденные</button>
+          <button id="selectFilteredBtn" class="btn btn-ghost" type="button">Выбрать найденные</button>
+          <button id="clearSelectedBtn" class="btn btn-ghost" type="button" disabled>Снять выбор</button>
+          <button id="exportLinksBtn" class="btn btn-ghost" type="button" title="Скачать TXT со ссылками (выбранные или все найденные)">Ссылки .txt</button>
+          <button id="toggleAllGroupsBtn" class="btn btn-ghost" type="button" title="Свернуть или развернуть все классы">Свернуть всё</button>
+        </div>
+      </section>
+
+      <section id="catalog" class="catalog" aria-live="polite"></section>
+
+      <div id="emptyState" class="empty hidden">
+        <div class="empty-icon" aria-hidden="true">🔍</div>
+        <h3>Ничего не найдено</h3>
+        <p>Попробуйте изменить запрос или сбросить фильтры.</p>
+        <button id="emptyResetBtn" class="btn btn-primary" type="button">Сбросить фильтры</button>
+      </div>
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>Как это работает:</strong> структура ust.kz/qmg собирается автоматически один раз в сутки в GitHub Actions и сохраняется в репозитории. Сайт статический: при заходе он не парсит ust.kz, а читает готовый JSON.</p>
+      <p>Материалы принадлежат их правообладателям (ust.kz). Скачивайте для личного использования. Пакетная загрузка запускает файлы по одному с паузой, чтобы не создавать лишнюю нагрузку. Если браузер спросит разрешение на несколько загрузок — разрешите.</p>
+    </div>
+  </footer>
+
+  <div id="queueDock" class="queue-dock hidden" role="dialog" aria-label="Очередь загрузки" aria-live="polite">
+    <div class="queue-head">
+      <strong>Очередь загрузки</strong>
+      <span id="queueCounter" class="pill">0 / 0</span>
+    </div>
+    <div class="progress"><div id="queueProgressBar" class="progress-bar" style="width:0%"></div></div>
+    <div id="queueCurrent" class="queue-current">Подготовка…</div>
+    <div id="queueHint" class="queue-hint"></div>
+    <div class="queue-actions">
+      <button id="queuePauseBtn" class="btn btn-sm" type="button">Пауза</button>
+      <button id="queueCancelBtn" class="btn btn-ghost btn-sm" type="button">Остановить</button>
+    </div>
+    <p class="queue-note">Файлы скачиваются браузером напрямую с ust.kz. Не закрывайте вкладку, пока очередь работает.</p>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card">
+      <h3 id="modalTitle">Подтверждение</h3>
+      <p id="modalText"></p>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-ghost" type="button">Отмена</button>
+        <button id="modalOkBtn" class="btn btn-primary" type="button">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
